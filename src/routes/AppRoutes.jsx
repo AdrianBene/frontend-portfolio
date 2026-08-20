@@ -15,7 +15,7 @@ export default function AppRoutes() {
             <Route path="/tecnologics" element={<Tecnologic/>}/>
             <Route path="/aboutme" element={<AboutMe/>}/>
             <Route path="/contact" element={<Contact/>}></Route>
-            <Route path="/proyect/:id" element={<DetailProyect/>}/>
+            <Route path="/projects/:id" element={<DetailProyect/>}/>
 
 
         </Routes>

@@ -1,48 +1,39 @@
 import {MoveRight, NotebookPen} from "lucide-react";
 import {Link} from "react-router-dom";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 
 export default function Proyect() {
 
-    const [proyects, setProyects] = useState([
-        {
-            id: 1,
-            name: "TaskDoIt",
-            description: "Mi app web de gestor de tareas te permite organizar " +
-                "tu día a día de forma sencilla: crea, edita.",
-            portal: "Photo",
-            tecnologies: ["React", "Tailwind", "Springboot", "JavaScript"]
-        },
-        {
-            id: 2,
-            name: "SchoolApp",
-            description: "Mi app web de gestor de cursos.",
-            portal: "Photo",
-            tecnologies: ["Angular", "Css", "Springboot", "JavaScript"]
-        },
-        {
-            id: 3,
-            name: "SchoolApp",
-            description: "Mi app web de gestor de cursos.",
-            portal: "Photo",
-            tecnologies: ["Angular", "Css", "Springboot", "JavaScript"]
-        },
-        {
-            id: 3,
-            name: "SchoolApp",
-            description: "Mi app web de gestor de cursos.",
-            portal: "Photo",
-            tecnologies: ["Angular", "Css", "Springboot", "JavaScript"]
-        },
-        {
-            id: 4,
-            name: "SchoolApp",
-            description: "Mi app web de gestor de cursos.",
-            portal: "Photo",
-            tecnologies: ["Angular", "Css", "Springboot", "JavaScript"]
-        }
+    const [proyects, setProyects] = useState([]);
 
-    ]);
+    
+    useEffect(()=>{
+      const getProyect =async () =>{
+        try{
+            const response = await fetch("http://localhost:8080/api/projects");
+
+            if(!response.ok){
+                throw new Error("Error al obtener los projectos")
+            }
+            const data = await response.json();
+            setProyects(data);
+
+        }catch(error){
+            console.log(error)
+        }
+      
+
+    }
+      getProyect();
+    
+
+    },[])
+   
+    if(!proyects){
+        return(
+            <p className="text-white">Cargando proyectos...</p>
+        )
+    }
 
 
     return (
@@ -70,11 +61,12 @@ export default function Proyect() {
             {/* CONTENEDOR PROYECTOS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8 px-4 sm:px-8 lg:px-12 pb-10">
 
-                {proyects.map((proyect, index) => (
+                {proyects.map((proyect) => (
+                    
 
                     <Link
-                        key={proyect.id || index}
-                        to={`/proyect/${proyect.id}`}
+                        key={proyect.id}
+                        to={`/projects/${proyect.id}`}
                         className="flex justify-center"
                     >
 
@@ -95,14 +87,16 @@ export default function Proyect() {
                     overflow-hidden
                     "
                         >
+                           
 
                             {/* IMAGEN */}
                             <div>
                                 <img
                                     className="rounded-lg object-cover w-[90%] h-52 sm:h-60 mx-auto pt-5"
-                                    src="/src/assets/taskapp.jpg"
+                                    src={proyect.images[1].image}
                                     alt={proyect.name}
                                 />
+                               
                             </div>
 
                             {/* CONTENIDO */}
@@ -111,6 +105,7 @@ export default function Proyect() {
                                 <h1 className="text-white font-bold text-lg flex items-center gap-2 mb-5">
                                     <NotebookPen size={20}/>
                                     {proyect.name}
+                                    
                                 </h1>
 
                                 <p className="text-xs sm:text-sm">
@@ -120,7 +115,7 @@ export default function Proyect() {
                                 {/* TECNOLOGÍAS */}
                                 <div className="mt-5 mb-5 flex flex-wrap gap-2">
 
-                                    {proyect.tecnologies.map((tecnologie, index) => (
+                                    {proyect.technologies.map((tecnologie, index) => (
 
                                         <span
                                             key={index}
@@ -136,7 +131,7 @@ export default function Proyect() {
                                     shadow-indigo-500/10
                                     "
                                         >
-                                    {tecnologie}
+                                    {tecnologie.icon}
                                 </span>
 
                                     ))}
@@ -161,7 +156,7 @@ export default function Proyect() {
 
                                     <img
                                         className="bg-white rounded-full w-5 h-5"
-                                        src="/src/assets/github.png"
+                                        src={proyect.urlGitHub}
                                         alt="GitHub"
                                     />
 
