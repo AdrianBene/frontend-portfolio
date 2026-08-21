@@ -4,7 +4,7 @@ import {useEffect, useState} from "react";
 
 export default function Proyect() {
 
-    const [proyects, setProyects] = useState([]);
+    const [projects, setProyects] = useState([]);
 
     
     useEffect(()=>{
@@ -29,7 +29,7 @@ export default function Proyect() {
 
     },[])
    
-    if(!proyects){
+    if(!projects){
         return(
             <p className="text-white">Cargando proyectos...</p>
         )
@@ -61,12 +61,12 @@ export default function Proyect() {
             {/* CONTENEDOR PROYECTOS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8 px-4 sm:px-8 lg:px-12 pb-10">
 
-                {proyects.map((proyect) => (
+                {projects.map((project) => (
                     
 
                     <Link
-                        key={proyect.id}
-                        to={`/projects/${proyect.id}`}
+                        key={project.id}
+                        to={`/projects/${project.id}`}
                         className="flex justify-center"
                     >
 
@@ -93,8 +93,8 @@ export default function Proyect() {
                             <div>
                                 <img
                                     className="rounded-lg object-cover w-[90%] h-52 sm:h-60 mx-auto pt-5"
-                                    src={proyect.images[1].image}
-                                    alt={proyect.name}
+                                    src={project.images[0].image}
+                                    alt={project.name}
                                 />
                                
                             </div>
@@ -104,18 +104,18 @@ export default function Proyect() {
 
                                 <h1 className="text-white font-bold text-lg flex items-center gap-2 mb-5">
                                     <NotebookPen size={20}/>
-                                    {proyect.name}
+                                    {project.name}
                                     
                                 </h1>
 
                                 <p className="text-xs sm:text-sm">
-                                    {proyect.description}
+                                    {project.description}
                                 </p>
 
                                 {/* TECNOLOGÍAS */}
                                 <div className="mt-5 mb-5 flex flex-wrap gap-2">
 
-                                    {proyect.technologies.map((tecnologie, index) => (
+                                    {project.technologies.map((tecnologie, index) => (
 
                                         <span
                                             key={index}
@@ -156,7 +156,7 @@ export default function Proyect() {
 
                                     <img
                                         className="bg-white rounded-full w-5 h-5"
-                                        src={proyect.urlGitHub}
+                                        src={project.urlGitHub}
                                         alt="GitHub"
                                     />
 
