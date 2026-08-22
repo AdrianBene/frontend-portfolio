@@ -1,37 +1,46 @@
-import {MoveRight, NotebookPen} from "lucide-react";
-import {Link} from "react-router-dom";
-import {useEffect, useState} from "react";
+import { MoveRight, NotebookPen } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 export default function Proyect() {
 
-    const [projects, setProyects] = useState([]);
+    const [project, setProyects] = useState([]);
+    const [technologies, setTechnologies] = useState([]);
 
-    
-    useEffect(()=>{
-      const getProyect =async () =>{
-        try{
-            const response = await fetch("http://localhost:8080/api/projects");
 
-            if(!response.ok){
-                throw new Error("Error al obtener los projectos")
+    useEffect(() => {
+        const getProyect = async () => {
+            try {
+                const response = await fetch("http://localhost:8080/api/projects");
+
+                if (!response.ok) {
+                    throw new Error("Error al obtener los projectos")
+                }
+                const data = await response.json();
+                setProyects(data);
+
+            } catch (error) {
+                console.log(error)
             }
-            const data = await response.json();
-            setProyects(data);
 
-        }catch(error){
-            console.log(error)
+
         }
-      
+         const getTechnologies = async () => {
+            const response = await fetch("http://localhost:8080/api/technologies");
+            const data = await response.json();
+            setTechnologies(data);
 
-    }
-      getProyect();
-    
+        }
+        getTechnologies();
+        getProyect();
 
-    },[])
-   
-    if(!projects){
-        return(
-            <p className="text-white">Cargando proyectos...</p>
+
+    }, [])
+
+    if (project.length <= 0) {
+        return (
+            
+            <p className="text-white text-center">Cargando proyectos...</p>
         )
     }
 
@@ -61,8 +70,8 @@ export default function Proyect() {
             {/* CONTENEDOR PROYECTOS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8 px-4 sm:px-8 lg:px-12 pb-10">
 
-                {projects.map((project) => (
-                    
+                {project.map((project) => (
+
 
                     <Link
                         key={project.id}
@@ -74,7 +83,7 @@ export default function Proyect() {
                         <div
                             className="
                     w-full
-                    max-w-[340px]
+                    max-w-85
                     transition-all
                     duration-300
                     hover:scale-105
@@ -87,7 +96,7 @@ export default function Proyect() {
                     overflow-hidden
                     "
                         >
-                           
+
 
                             {/* IMAGEN */}
                             <div>
@@ -96,16 +105,16 @@ export default function Proyect() {
                                     src={project.images[0].image}
                                     alt={project.name}
                                 />
-                               
+
                             </div>
 
                             {/* CONTENIDO */}
                             <div className="w-[90%] mt-5 mx-auto">
 
                                 <h1 className="text-white font-bold text-lg flex items-center gap-2 mb-5">
-                                    <NotebookPen size={20}/>
+                                    <NotebookPen size={20} />
                                     {project.name}
-                                    
+
                                 </h1>
 
                                 <p className="text-xs sm:text-sm">
@@ -115,26 +124,24 @@ export default function Proyect() {
                                 {/* TECNOLOGÍAS */}
                                 <div className="mt-5 mb-5 flex flex-wrap gap-2">
 
-                                    {project.technologies.map((tecnologie, index) => (
+                                    {project?.technologies?.slice(0,4).map((technologyId) => {
+                                        const technology = technologies.find(
+                                            technology => technology.id === technologyId);
 
-                                        <span
-                                            key={index}
-                                            className="
-                                    px-2
-                                    py-1
-                                    text-xs
-                                    bg-slate-950/80
-                                    border
-                                    border-indigo-500/20
-                                    rounded-lg
-                                    shadow-lg
-                                    shadow-indigo-500/10
-                                    "
-                                        >
-                                    {tecnologie.icon}
-                                </span>
+                                        if (!technology) return null;
 
-                                    ))}
+                                        return (
+
+                                            <li
+                                                key={technology.id}
+                                                className="flex items-center justify-center gap-2 p-2  transition hover:scale-115"
+                                            >
+                                                <img className="w-6 sm:w-8" src={technology.icon} alt={technology.name} />
+                                                
+                                            </li>
+                                        );
+
+                                    })}
 
                                 </div>
 
