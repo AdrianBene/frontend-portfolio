@@ -1,8 +1,10 @@
 import { MoveRight, NotebookPen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import github from "../assets/github.png";
 
-export default function Proyect() {
+
+export default function Project() {
 
     const [project, setProyects] = useState([]);
     const [technologies, setTechnologies] = useState([]);
@@ -25,7 +27,7 @@ export default function Proyect() {
 
 
         }
-         const getTechnologies = async () => {
+        const getTechnologies = async () => {
             const response = await fetch("http://localhost:8080/api/technologies");
             const data = await response.json();
             setTechnologies(data);
@@ -39,10 +41,11 @@ export default function Proyect() {
 
     if (project.length <= 0) {
         return (
-            
+
             <p className="text-white text-center">Cargando proyectos...</p>
         )
     }
+   
 
 
     return (
@@ -124,7 +127,7 @@ export default function Proyect() {
                                 {/* TECNOLOGÍAS */}
                                 <div className="mt-5 mb-5 flex flex-wrap gap-2">
 
-                                    {project?.technologies?.slice(0,4).map((technologyId) => {
+                                    {project?.technologies?.slice(0, 4).map((technologyId) => {
                                         const technology = technologies.find(
                                             technology => technology.id === technologyId);
 
@@ -137,7 +140,7 @@ export default function Proyect() {
                                                 className="flex items-center justify-center gap-2 p-2  transition hover:scale-115"
                                             >
                                                 <img className="w-6 sm:w-8" src={technology.icon} alt={technology.name} />
-                                                
+
                                             </li>
                                         );
 
@@ -149,7 +152,7 @@ export default function Proyect() {
                                 <div className="flex justify-between items-center mb-4 mt-4 text-xs">
 
                                     <div
-                                        className="flex items-center gap-2 bg-gradient-to-r from-blue-400 via-purple-700 bg-clip-text text-transparent">
+                                        className="flex items-center gap-2 bg-linear-to-r from-blue-400 via-purple-700 bg-clip-text text-transparent">
 
                                         <span>Ver proyecto</span>
 
@@ -160,12 +163,22 @@ export default function Proyect() {
                                         />
 
                                     </div>
+                                    <a href={project.urlGitHub}
+                                        onClick={(e) => e.stopPropagation()}>
 
-                                    <img
-                                        className="bg-white rounded-full w-5 h-5"
-                                        src={project.urlGitHub}
-                                        alt="GitHub"
-                                    />
+                                        <img
+                                            className="bg-white rounded-full w-5 h-5"
+                                            src={github}
+
+                                            alt="GitHub"
+                                        />
+
+                                    </a>
+
+
+
+
+
 
                                 </div>
 

@@ -1,14 +1,26 @@
-import {Cloud, CodeXml, Computer, Database, Wallpaper} from "lucide-react";
+import { Cloud, CodeXml, Computer, Database, Wallpaper } from "lucide-react";
 import atom from "/src/assets/atom.png"
+import { useEffect, useState } from "react";
 
-export default function Tecnologic() {
+export default function Technologies() {
+
+    const [technologies, SetTechnologies] = useState([])
 
 
-    const tecnologies = [{
-        name: "React",
-        photo: atom,
-        categorie: "frontend"
-    },]
+
+
+    useEffect(() => {
+        const getTechnologies = async () => {
+            const response = await fetch("http://localhost:8080/api/technologies");
+            const data = await response.json();
+            SetTechnologies(data);
+
+        }
+        getTechnologies();
+    }, [])
+    console.log(technologies);
+
+
 
 
     //PROBAR UTILIZANDO UN ARRAY CON OBJETO PARA LAS TECNOLOGIAS, PARA ASI UTILIZAR UN MAP Y AHORRAR MUCHISIMO CODIGO.
@@ -43,7 +55,7 @@ export default function Tecnologic() {
 
                         <div className="flex items-start gap-4 p-5">
 
-                            <Wallpaper color="#a710f9" strokeWidth={0.75}/>
+                            <Wallpaper color="#a710f9" strokeWidth={0.75} />
 
                             <div>
                                 <h3 className="text-lg">Frontend</h3>
@@ -56,11 +68,21 @@ export default function Tecnologic() {
 
                         <div className="p-5 flex flex-wrap gap-3">
 
-                            <div
-                                className="flex flex-col items-center p-2 border bg-slate-950/80 border-indigo-500/20 rounded-2xl shadow-lg shadow-indigo-500/10">
-                                <img className="w-10" src={atom} alt="React"/>
-                                <p>React</p>
-                            </div>
+                            {
+                                technologies.filter(tech => tech.typeTechnology === "Frontend").map(tech => {
+                                    return (
+                                        <div key={tech.id}
+                                            className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
+                                            <img className="w-10" src={tech.icon} alt={tech.name} />
+
+                                        </div>
+
+                                    )
+
+                                })
+                            }
+
+
 
                         </div>
 
@@ -72,26 +94,33 @@ export default function Tecnologic() {
 
                         <div className="flex items-start gap-4 p-5">
 
-                            <Computer color="#a710f9" strokeWidth={0.75}/>
+                            <Computer color="#a710f9" strokeWidth={0.75} />
 
                             <div>
                                 <h3 className="text-lg">Backend</h3>
                                 <p className="text-gray-400 text-sm">
-                                    APIs y lógica de servidor escalable
+                                    APIs y lógica de servidor escalable y fiable
                                 </p>
                             </div>
 
                         </div>
 
-                        <div className="p-5 flex flex-wrap gap-3">
+                        <ul className="p-5 flex flex-wrap gap-3">
 
-                            <div
-                                className="flex flex-col items-center p-2 border bg-slate-950/80 border-indigo-500/20 rounded-2xl shadow-lg shadow-indigo-500/10">
-                                <img className="w-10" src={atom} alt="Python"/>
-                                <p>Python</p>
-                            </div>
+                            {
+                                technologies.filter(tech => tech.typeTechnology === "Backend").map(tech => (
+                                    <li key={tech.id}
+                                        className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
+                                        <img className="w-10" src={tech.icon} alt={tech.name} />
+                                       
+                                    </li>
 
-                        </div>
+                                ))
+                            }
+
+
+
+                        </ul>
 
                     </div>
 
@@ -106,7 +135,7 @@ export default function Tecnologic() {
 
                         <div className="flex items-start gap-4 p-5">
 
-                            <Database color="#a710f9" strokeWidth={0.75}/>
+                            <Database color="#a710f9" strokeWidth={0.75} />
 
                             <div>
                                 <h3 className="text-lg">Base de datos</h3>
@@ -117,15 +146,22 @@ export default function Tecnologic() {
 
                         </div>
 
-                        <div className="p-5 flex flex-wrap gap-3">
+                         <ul className="p-5 flex flex-wrap gap-3">
 
-                            <div
-                                className="flex flex-col items-center p-2 border bg-slate-950/80 border-indigo-500/20 rounded-2xl shadow-lg shadow-indigo-500/10">
-                                <img className="w-10" src={atom} alt="MySQL"/>
-                                <p>MySQL</p>
-                            </div>
+                            {
+                                technologies.filter(tech => tech.typeTechnology === "Database").map(tech => (
+                                    <li key={tech.id}
+                                        className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
+                                        <img className="w-10" src={tech.icon} alt={tech.name} />
+                                       
+                                    </li>
 
-                        </div>
+                                ))
+                            }
+
+
+
+                        </ul>
 
                     </div>
 
@@ -135,7 +171,7 @@ export default function Tecnologic() {
 
                         <div className="flex items-start gap-4 p-5">
 
-                            <CodeXml color="#a710f9" strokeWidth={0.75}/>
+                            <CodeXml color="#a710f9" strokeWidth={0.75} />
 
                             <div>
                                 <h3 className="text-lg">Herramientas</h3>
@@ -145,16 +181,24 @@ export default function Tecnologic() {
                             </div>
 
                         </div>
+                        <ul className="p-5 flex flex-wrap gap-3">
 
-                        <div className="p-5 flex flex-wrap gap-3">
+                            {
+                                technologies.filter(tech => tech.typeTechnology === "Tools").map(tech => (
+                                    <li key={tech.id}
+                                        className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
+                                        <img className="w-10" src={tech.icon} alt={tech.name} />
+                                       
+                                    </li>
 
-                            <div
-                                className="flex flex-col items-center p-2 border bg-slate-950/80 border-indigo-500/20 rounded-2xl shadow-lg shadow-indigo-500/10">
-                                <img className="w-10" src={atom} alt="Git"/>
-                                <p>Git</p>
-                            </div>
+                                ))
+                            }
 
-                        </div>
+
+
+                        </ul>
+
+                        
 
                     </div>
 
@@ -164,7 +208,7 @@ export default function Tecnologic() {
 
                         <div className="flex items-start gap-4 p-5">
 
-                            <Cloud color="#a710f9" strokeWidth={0.75}/>
+                            <Cloud color="#a710f9" strokeWidth={0.75} />
 
                             <div>
                                 <h3 className="text-lg">Despliegue</h3>
@@ -175,16 +219,22 @@ export default function Tecnologic() {
 
                         </div>
 
-                        <div className="p-5 flex flex-wrap gap-3">
+                        <ul className="p-5 flex flex-wrap gap-3">
 
-                            <div
-                                className="flex flex-col items-center p-2 border bg-slate-950/80 border-indigo-500/20 rounded-2xl shadow-lg shadow-indigo-500/10">
-                                <img className="w-10" src={atom} alt="Vercel"/>
-                                <p>Vercel</p>
-                            </div>
+                            {
+                                technologies.filter(tech => tech.typeTechnology === "Deployment").map(tech => (
+                                    <li key={tech.id}
+                                        className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
+                                        <img className="w-10" src={tech.icon} alt={tech.name} />
+                                       
+                                    </li>
 
-                        </div>
+                                ))
+                            }
 
+
+
+                        </ul>
                     </div>
 
                 </div>

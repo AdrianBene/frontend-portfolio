@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowBigRight, NotebookPen, SquareArrowOutUpRight } from "lucide-react";
 import github from "/src/assets/github.png"
 
-import Carousel from "../components/Carrusel.jsx";
+
 import { useEffect, useState } from "react";
 
 
@@ -103,7 +103,7 @@ export default function DetailProyect() {
                         <Link to={project.urlGitHub}>
 
                             <button
-                                className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 hover:bg-gradient-to-r from-blue-400 via-purple-700 transition w-full sm:w-auto">
+                                className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 hover:bg-linear-to-r from-blue-400 via-purple-700 transition w-full sm:w-auto">
 
 
 
@@ -119,7 +119,7 @@ export default function DetailProyect() {
 
                         <Link to={project.urlWebsite}>
                             <button
-                                className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 hover:bg-gradient-to-r from-blue-400 via-purple-700 transition w-full sm:w-auto">
+                                className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 hover:bg-linear-to-r from-blue-400 via-purple-700 transition w-full sm:w-auto">
 
                                 <a href="#" className="flex items-center gap-2">
                                     <SquareArrowOutUpRight size={15} />
@@ -173,9 +173,9 @@ export default function DetailProyect() {
 
                             <li
                                 key={technology.id}
-                                className=" flex items-center justify-center gap-2 p-2  transition duration-250 hover:scale-125"
+                                className=" flex justify-center gap-2 p-2  transition duration-250 hover:scale-125"
                             >
-                                <img className="w-10 sm:w-8" src={technology.icon} alt={technology.name} />
+                                <img className="w-10 sm:w-20" src={technology.icon} alt={technology.name} />
 
                             </li>
                         );
@@ -198,7 +198,7 @@ export default function DetailProyect() {
                     <div
                         onClick={() => setSelectedImage(image.image)}
                         key={image.id}
-                        className="flex-shrink-0 w-80 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 overflow-hidden p-4"
+                        className="shrink-0 w-80 bg-slate-950/80 border border-indigo-500/20 rounded-3xl shadow-lg shadow-indigo-500/10 overflow-hidden p-4"
                     >
                         <div className="w-full h-64 rounded-2xl overflow-hidden">
                             <img

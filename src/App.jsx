@@ -1,4 +1,4 @@
-import './App.css'
+
 import AppRoutes from "./routes/AppRoutes.jsx";
 import Navbar from "./components/Navbar.jsx";
 import {BrowserRouter} from "react-router-dom";

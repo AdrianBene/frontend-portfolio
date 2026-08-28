@@ -1,7 +1,34 @@
-import {ArrowBigRight, CalendarDays, Code, Download, Goal, Mail, MapPin, TrendingUp, Zap} from "lucide-react";
-import {Link} from "react-router-dom";
+import { ArrowBigRight, CalendarDays, Code, Download, Goal, Mail, MapPin, TrendingUp, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function AboutMe() {
+
+
+    const [technologies, SetTechnologies] = useState([]);
+
+
+    useEffect(() => {
+
+        const getTechnologies = async () => {
+            const response = await fetch("http://localhost:8080/api/technologies");
+            const data = await response.json();
+            SetTechnologies(data);
+        }
+
+
+
+        getTechnologies();
+
+    }, [])
+
+
+
+
+
+
+
+
     return (
 
         <div className="font-mono bg-linear-to-r from-black/80 to-transparent text-gray-400">
@@ -11,12 +38,12 @@ export default function AboutMe() {
 
                 {/* FOTO + ESTADÍSTICAS */}
                 <div
-                    style={{backgroundImage: `url(/foto.jpg)`}}
+                    style={{ backgroundImage: `url(/foto.jpg)` }}
                     className="
                 flex items-end justify-center
                 bg-cover bg-center
-                w-full max-w-[420px]
-                h-[400px] sm:h-[500px]
+                w-full max-w-105
+                h-100 sm:h-125
                 text-white
                 bg-slate-950/80
                 border border-indigo-500/20
@@ -49,17 +76,17 @@ export default function AboutMe() {
                 </div>
 
                 {/* SOBRE MI */}
-                <div className="w-full max-w-[700px]">
+                <div className="w-full max-w-175">
 
-                    <h3 className="uppercase bg-gradient-to-r from-blue-400 via-purple-950 bg-clip-text text-transparent mb-5">
+                    <h3 className="uppercase bg-linear-to-r from-blue-400 via-purple-950 bg-clip-text text-transparent mb-5">
                         Sobre mí
                     </h3>
 
-                    <h1 className="uppercase text-3xl sm:text-4xl font-bold bg-gradient-to-r from-white via-purple-700 bg-clip-text text-transparent">
+                    <h1 className="uppercase text-3xl sm:text-4xl font-bold bg-linear-to-r from-white via-purple-700 bg-clip-text text-transparent">
                         Desarrollador Full Stack
                     </h1>
 
-                    <hr className="mb-5 mt-5 w-20 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500"/>
+                    <hr className="mb-5 mt-5 w-20 h-0.5 bg-linear-to-r from-purple-500 via-pink-500 to-red-500" />
 
                     <p className="mb-5 text-sm sm:text-base">
                         ¡Hola soy Adrián Beneroso, un desarrollador Full Stack apasionado por crear aplicaciones web
@@ -75,17 +102,17 @@ export default function AboutMe() {
                     <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-4 text-xs sm:text-sm">
 
                         <li className="flex items-center gap-2">
-                            <MapPin size={18} strokeWidth={1}/>
+                            <MapPin size={18} strokeWidth={1} />
                             España, Valencia
                         </li>
 
                         <li className="flex items-center gap-2">
-                            <Mail size={16} strokeWidth={1}/>
+                            <Mail size={16} strokeWidth={1} />
                             adrianbeneroso@hotmail.com
                         </li>
 
                         <li className="flex items-center gap-2">
-                            <CalendarDays size={16} strokeWidth={1}/>
+                            <CalendarDays size={16} strokeWidth={1} />
                             Disponible para trabajar
                         </li>
 
@@ -100,7 +127,7 @@ export default function AboutMe() {
                     border border-indigo-500/20
                     rounded-3xl
                     shadow-lg shadow-indigo-500/10
-                    hover:bg-gradient-to-r from-blue-400 via-purple-700
+                    hover:bg-linear-to-r from-blue-400 via-purple-700
                     text-white
                     w-full sm:w-40
                     h-10
@@ -112,7 +139,7 @@ export default function AboutMe() {
                             href="/curriculum-adrianbeneroso.pdf"
                         >
                             Descargar CV
-                            <Download size={16}/>
+                            <Download size={16} />
                         </a>
                     </button>
 
@@ -124,10 +151,10 @@ export default function AboutMe() {
 
                 {/* ENFOQUE */}
                 <div
-                    className="w-full max-w-[500px] bg-slate-950/80 border border-indigo-500/20 rounded-3xl p-8 shadow-lg shadow-indigo-500/10">
+                    className="w-full max-w-125 bg-slate-950/80 border border-indigo-500/20 rounded-3xl p-8 shadow-lg shadow-indigo-500/10">
 
                     <h1 className="flex gap-2 mb-5 font-bold text-xl text-white">
-                        <Goal/>
+                        <Goal />
                         Mi enfoque
                     </h1>
 
@@ -139,17 +166,17 @@ export default function AboutMe() {
                     <ul className="mt-10 flex justify-around text-sm">
 
                         <li className="flex flex-col items-center gap-2 hover:scale-110 transition">
-                            <Code size={40}/>
+                            <Code size={40} />
                             Código limpio
                         </li>
 
                         <li className="flex flex-col items-center gap-2 hover:scale-110 transition">
-                            <Zap size={40}/>
+                            <Zap size={40} />
                             Rendimiento
                         </li>
 
                         <li className="flex flex-col items-center gap-2 hover:scale-110 transition">
-                            <TrendingUp size={40}/>
+                            <TrendingUp size={40} />
                             Escalabilidad
                         </li>
 
@@ -159,40 +186,53 @@ export default function AboutMe() {
 
                 {/* TECNOLOGÍAS */}
                 <div
-                    className="w-full max-w-[700px] bg-slate-950/80 border border-indigo-500/20 rounded-3xl p-8 shadow-lg shadow-indigo-500/10 text-white">
+                    className="w-full max-w-175 bg-slate-950/80 border border-indigo-500/20 rounded-3xl p-8 shadow-lg shadow-indigo-500/10 text-white">
 
                     <h1 className="flex gap-2 mb-8 font-bold text-xl">
-                        <Goal/>
+                        <Goal />
                         Tecnologías
                     </h1>
 
-                    <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6 place-items-center">
+                    <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6">
 
-                        <li className="hover:scale-125 transition">
-                            <img className="w-14" src="/src/assets/java.png" alt="Java"/>
-                        </li>
 
-                        <li className="hover:scale-125 transition">
-                            <img className="w-14" src="/src/assets/atom.png" alt="React"/>
-                        </li>
 
-                        <li className="hover:scale-125 transition">
-                            <img className="w-14" src="/src/assets/js.png" alt="JavaScript"/>
-                        </li>
 
-                        <li className="hover:scale-125 transition">
-                            <img className="w-14" src="/src/assets/python.png" alt="Python"/>
-                        </li>
 
-                        <li className="hover:scale-125 transition">
-                            <img className="w-14" src="/src/assets/mysql.png" alt="MySQL"/>
-                        </li>
+                        {
+                            technologies.length === 0 ? (
+
+                                <li className="col-span-full text-center  sm:text-lg md:text-xl">Cargando tecnologias...</li>
+
+                            ) : (
+
+
+                                technologies.slice(0,4).map(tech => (
+
+
+
+
+                                    <li key={tech.id} className="hover:scale-125 transition">
+                                        <img className="w-10 sm:w-12 md:w-10 lg:w-16" src={tech.icon} alt="Java" />
+                                    </li>
+
+                                ))
+
+                            )
+
+
+
+
+
+                        }
+
+
 
                     </ul>
 
                     <Link to="/tecnologics">
                         <p className="mt-10 flex items-center gap-2 text-gray-400 hover:text-white text-sm">
-                            <ArrowBigRight/>
+                            <ArrowBigRight />
                             Más tecnologías
                         </p>
                     </Link>
