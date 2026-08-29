@@ -6,7 +6,7 @@ export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <nav className="pt-5 w-full font-mono text-white bg-linear-to-r from-black/80 to-transparent">
+        <nav className="pt-5 w-full font-mono text-white  ">
             <div className="flex justify-between items-center px-4 md:px-8 lg:px-20">
 
                 {/* Logo */}

@@ -11,13 +11,21 @@ export default function Dashboard() {
     const [images, setImages] = useState([]);
     const [newImages, setNewImages] = useState([]);
     const [deletedImages, setDeletedImages] = useState([]);
-
     const [icon, setIcon] = useState();
-    const [showModal, setShowModal] = useState(false);
+    const [showModalCreate, setShowModal] = useState(false);
     const [showModalUpdate, setShowModalUpdate] = useState(false);
-
     const [showModalTechnologies, setShowModalTechnologies] = useState(false)
+    const [showModalUpdateTechnologies, setShowModalUpdateTechnologies] = useState(false)
+    const navigate = useNavigate();
 
+      const [formData, setFormData] = useState({
+        name: "",
+        description: "",
+        technologies: [],
+        state: "",
+        urlGitHub: "",
+        urlWebsite: ""
+    });
     const [projectDataUpdate, setProjectDataUpdate] = useState({
 
         name: "",
@@ -29,17 +37,8 @@ export default function Dashboard() {
         images: []
     })
 
+     const updateProject =  (project) => {
 
-
-
-    const [technologyData, setTechnologyData] = useState({
-        name: "",
-        typeTechnology: ""
-    })
-
-    const updateProject = async (project) => {
-        console.log("PROYECTO:", project);
-        console.log("IMÁGENES:", project.images);
 
         setProjectDataUpdate(
             {
@@ -64,10 +63,27 @@ export default function Dashboard() {
 
 
     }
-    console.log("STATE:", projectDataUpdate.state);
-    console.log("PROJECT:", project);
 
-    const handlerUpdateProject = async (e) => {
+  const [technologyData, setTechnologyData] = useState({
+
+        id: null,
+        name: "",
+        typeTechnology: ""
+    })
+
+    const editTechnology = (technology) => {
+        setTechnologyData({
+            id: technology.id,
+            name: technology.name,
+            typeTechnology: technology.typeTechnology,
+            icon: technology.icon
+        });
+
+        setShowModalUpdateTechnologies(true)
+
+    }
+
+     const handlerUpdateProject = async (e) => {
         e.preventDefault();
 
         try {
@@ -133,10 +149,6 @@ export default function Dashboard() {
         }
     };
 
-
-
-
-
     const createTechnology = async (e) => {
         e.preventDefault();
 
@@ -180,27 +192,6 @@ export default function Dashboard() {
 
     }
 
-
-
-
-    const [formData, setFormData] = useState({
-        name: "",
-        description: "",
-        technologies: [],
-        state: "",
-        urlGitHub: "",
-        urlWebsite: ""
-    });
-
-
-
-
-    const navigate = useNavigate();
-
-
-
-
-
     const deleteProject = async (id) => {
 
 
@@ -237,7 +228,62 @@ export default function Dashboard() {
 
     }
 
+    const updateTechnology = async (e) => {
 
+        e.preventDefault();
+
+
+
+        try {
+            const formData = new FormData();
+
+            const technology = {
+                name: technologyData.name,
+                typeTechnology: technologyData.typeTechnology
+            }
+
+            formData.append("technology", new Blob([JSON.stringify(technology)], {
+                type: "application/json"
+            }));
+
+            if (technologyData.icon) {
+                formData.append("icon", technologyData.icon)
+            }
+
+            const response = await fetch(`http://localhost:8080/api/technologies/${technologyData.id}`, {
+                method: "PUT",
+                body: formData
+            })
+            if (!response.ok) {
+                throw new Error("Error al modificar la tecnologia")
+            }
+            const updatedTechnology = await response.json();
+
+            setTechnologies((prev) =>
+                prev.map((technology) =>
+                    technology.id === updatedTechnology.id
+                        ? updatedTechnology
+                        : technology
+                )
+            );
+
+
+            setTechnologyData({
+                id: null,
+                name: "",
+                typeTechnology: "",
+                icon: null
+            });
+
+            setIcon(null);
+            alert("Tecnologia modificada correctamente")
+            setShowModalUpdateTechnologies(false)
+
+
+        } catch (e) {
+            console.log(e);
+        }
+    }
 
 
     const handleSubmit = async (e) => {
@@ -737,7 +783,7 @@ export default function Dashboard() {
                                         <option value="">Selecciona un estado</option>
                                         <option value="COMPLETED">Completado</option>
                                         <option value="IN_PROGRESS">En progreso</option>
-                                        <option value="PAUSED">Pausado</option>
+                                        <option value="PENDING">Pausado</option>
                                     </select>
 
 
@@ -959,7 +1005,7 @@ export default function Dashboard() {
 
                     )}
 
-                    {showModal && (
+                    {showModalCreate && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
 
                             <div className="w-full max-w-2xl rounded-xl bg-[#111c30] p-6 shadow-xl">
@@ -1082,7 +1128,7 @@ export default function Dashboard() {
                                             <option value="">Selecciona un estado</option>
                                             <option value="COMPLETED">Completado</option>
                                             <option value="IN_PROGRESS">En progreso</option>
-                                            <option value="PAUSED">Pausado</option>
+                                            <option value="PENDING">Pausado</option>
                                         </select>
                                     </div>
 
@@ -1328,6 +1374,7 @@ export default function Dashboard() {
                                         <div className="flex justify-center gap-2">
 
                                             <button
+                                                onClick={() => editTechnology(technology)}
                                                 className="p-2.5 rounded-md
                                 bg-[#14294b]
                                 text-blue-400
@@ -1360,6 +1407,171 @@ export default function Dashboard() {
                         </tbody>
 
                     </table>
+                    {/* MODIFICAR TECNOLOGIA */}
+                    {showModalUpdateTechnologies && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+
+                            <div className="w-full max-w-2xl rounded-xl bg-[#111c30] p-6 shadow-xl">
+
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-xl font-semibold text-white">
+                                        Añadir proyecto
+                                    </h2>
+
+                                    <button
+                                        onClick={() => setShowModalUpdateTechnologies(false)}
+                                        className="text-gray-400 hover:text-red-400 text-xl"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <form onSubmit={updateTechnology} className="space-y-4">
+
+                                    <div>
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Nombre
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            value={technologyData.name}
+                                            onChange={(e) => setTechnologyData({ ...technologyData, name: e.target.value })}
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Tipo tecnologia
+
+                                        </label>
+
+                                        <select
+
+                                            value={technologyData.typeTechnology}
+                                            onChange={(e) =>
+                                                setTechnologyData({
+                                                    ...technologyData,
+                                                    typeTechnology: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        >
+                                            <option value="">Selecciona un tipo</option>
+                                            <option value="FRONTEND">Frontend</option>
+                                            <option value="BACKEND">Backend</option>
+                                            <option value="DATABASE">Base de datos</option>
+                                            <option value="DEVOPS">Tools</option>
+                                            <option value="OTHER">Otros</option>
+                                        </select>
+                                    </div>
+
+
+                                    <div>
+                                        <label
+                                            htmlFor="icon"
+                                            className="mb-5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+                                        >
+                                            <span>+</span>
+                                            Añadir imagen
+                                        </label>
+                                        {technologyData.icon && (
+                                            <div className="mt-4 flex items-center gap-3 rounded-md border border-gray-700 bg-[#0b1424] p-3">
+
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-gray-700 overflow-hidden">
+
+                                                    <img
+                                                        src={
+                                                            technologyData.icon instanceof File
+                                                                ? URL.createObjectURL(technologyData.icon)
+                                                                : technologyData.icon
+                                                        }
+                                                        alt={technologyData.name}
+                                                        className="h-8 w-8 object-contain"
+                                                    />
+
+                                                </div>
+
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm text-white truncate">
+                                                        {technologyData.icon instanceof File
+                                                            ? technologyData.icon.name
+                                                            : "Icono actual"}
+                                                    </p>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setTechnologyData((prev) => ({
+                                                            ...prev,
+                                                            icon: null
+                                                        }))
+                                                       
+
+                                                    }}
+                                                    className="text-gray-400 hover:text-red-500"
+                                                >
+                                                    ✕
+                                                </button>
+
+                                            </div>
+                                        )}
+
+                                        <input
+                                            id="icon"
+                                            type="file"
+                                            multiple
+                                            accept="image/*"
+                                            className="w-full text-gray-400 hidden"
+                                            onChange={(e) => {
+                                                setTechnologyData({
+                                                    ...technologyData,
+                                                    icon: e.target.files[0]
+                                                });
+                                            }}
+
+
+                                        />
+                                        <div className="mt-4 grid grid-cols-2 gap-3">
+
+
+
+
+
+
+
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-end gap-3 pt-4">
+
+                                        <button
+                                            onClick={() => setShowModalTechnologies(false)}
+                                            type="button"
+
+                                            className="px-4 py-2 rounded-md bg-gray-700 text-white hover:bg-gray-600"
+                                        >
+                                            Cancelar
+                                        </button>
+
+                                        <button
+                                            type="submit"
+                                            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                                        >
+                                            Modificar
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+                        </div>
+                    )}
+
+                    {/* CREAR TECNOLOGIA */}
                     {showModalTechnologies && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
 

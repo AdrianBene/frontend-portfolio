@@ -28,7 +28,7 @@ export default function Technologies() {
 
 
     return (
-        <div className="bg-linear-to-r from-black/80 font-mono text-sm text-white px-6 sm:px-10 lg:px-20 py-10">
+        <div className=" font-mono text-sm text-white px-6 sm:px-10 lg:px-20 py-10">
 
             {/* TITULO */}
             <div className="flex flex-col items-center text-center pt-5 mb-10">

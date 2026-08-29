@@ -49,7 +49,7 @@ export default function Project() {
 
 
     return (
-        <div className="bg-linear-to-r from-black/80 to-transparent text-gray-400 font-mono">
+        <div className=" text-gray-400 font-mono">
 
             {/* CABECERA */}
             <div className="text-center flex flex-col gap-2 max-w-3xl mx-auto px-6 py-10">

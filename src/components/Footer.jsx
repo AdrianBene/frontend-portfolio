@@ -1,6 +1,6 @@
 export default function Footer() {
     return (
-        <footer className="w-full pt-20 text-white font-mono bg-linear-to-r from-black/80 to-transparent ">
+        <footer className="w-full  text-white font-mono ">
 
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-start px-6 lg:px-0 pb-10">
 

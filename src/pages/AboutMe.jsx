@@ -31,7 +31,7 @@ export default function AboutMe() {
 
     return (
 
-        <div className="font-mono bg-linear-to-r from-black/80 to-transparent text-gray-400">
+        <div className="font-mono text-gray-400">
 
             {/* CONTENEDOR PRINCIPAL */}
             <div className="flex flex-col lg:flex-row justify-center items-center gap-10 px-6 py-10">
@@ -76,7 +76,7 @@ export default function AboutMe() {
                 </div>
 
                 {/* SOBRE MI */}
-                <div className="w-full max-w-175">
+                <div className="w-full max-w-175 bg-linear-to-r from-black/80 to-transparent p-5 rounded-2xl">
 
                     <h3 className="uppercase bg-linear-to-r from-blue-400 via-purple-950 bg-clip-text text-transparent mb-5">
                         Sobre mí

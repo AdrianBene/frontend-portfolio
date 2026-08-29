@@ -43,7 +43,7 @@ export default function Home() {
 
 
         <div
-            className="grid grid-cols-1 lg:grid-cols-2 font-mono bg-linear-to-r from-black/80 to-transparent min-h-screen">
+            className="grid grid-cols-1 lg:grid-cols-2 font-mono ">
 
             {/* Texto */}
             <div className="text-white px-6 sm:px-10 lg:pl-20 pt-16 sm:pt-20 lg:pt-25">
@@ -68,7 +68,7 @@ export default function Home() {
                     </p>
                 </div>
 
-                <div className="mt-8 lg:mt-10 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                <div className="mt-8 lg:mt-10 flex flex-col sm:flex-row gap-4 sm:gap-6 ml-5">
 
                     <Link to="/proyect">
                         <button
@@ -96,7 +96,7 @@ export default function Home() {
             </div>
 
             {/* Ventana Mac */}
-            <div className="flex justify-center items-center px-4 py-10 lg:py-0">
+            <div className="flex justify-center items-center px-4 py-10 lg:py-0 mt-15">
 
                 <div
                     className="w-full max-w-[500px] lg:w-[500px] lg:h-[500px] rounded-xl overflow-hidden shadow-2xl bg-gray-800 font-mono">
