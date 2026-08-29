@@ -9,10 +9,25 @@ export default function Dashboard() {
     const [project, SetProject] = useState([]);
     const [technologies, setTechnologies] = useState([]);
     const [images, setImages] = useState([]);
+    const [newImages, setNewImages] = useState([]);
+    const [deletedImages, setDeletedImages] = useState([]);
 
     const [icon, setIcon] = useState();
     const [showModal, setShowModal] = useState(false);
+    const [showModalUpdate, setShowModalUpdate] = useState(false);
+
     const [showModalTechnologies, setShowModalTechnologies] = useState(false)
+
+    const [projectDataUpdate, setProjectDataUpdate] = useState({
+
+        name: "",
+        description: "",
+        state: "",
+        urlGitHub: "",
+        urlWebsite: "",
+        technologies: [],
+        images: []
+    })
 
 
 
@@ -21,6 +36,102 @@ export default function Dashboard() {
         name: "",
         typeTechnology: ""
     })
+
+    const updateProject = async (project) => {
+        console.log("PROYECTO:", project);
+        console.log("IMÁGENES:", project.images);
+
+        setProjectDataUpdate(
+            {
+                id: project.id,
+                name: project.name,
+                description: project.description,
+                state: project.state,
+                urlGitHub: project.urlGitHub,
+                urlWebsite: project.urlWebsite,
+                technologies: project.technologies?.map(
+                    (technology) => technology.id
+                ) || [],
+                images: project.images || []
+            }
+        )
+
+        setNewImages([]);
+        setDeletedImages([]);
+
+        setShowModalUpdate(true);
+
+
+
+    }
+    console.log("STATE:", projectDataUpdate.state);
+    console.log("PROJECT:", project);
+
+    const handlerUpdateProject = async (e) => {
+        e.preventDefault();
+
+        try {
+            const formData = new FormData();
+
+            const project = {
+                name: projectDataUpdate.name,
+                description: projectDataUpdate.description,
+                state: projectDataUpdate.state,
+                urlGitHub: projectDataUpdate.urlGitHub,
+                urlWebsite: projectDataUpdate.urlWebsite,
+                technologies: projectDataUpdate.technologies
+            };
+
+            formData.append(
+                "project",
+                new Blob(
+                    [JSON.stringify(project)],
+                    { type: "application/json" }
+                )
+            );
+
+            newImages.forEach((image) => {
+                formData.append("images", image);
+            });
+
+            if (deletedImages.length > 0) {
+                deletedImages.forEach((imageId) => {
+                    formData.append("deletedImages", String(imageId));
+                });
+            }
+
+            const response = await fetch(
+                `http://localhost:8080/api/projects/${projectDataUpdate.id}`,
+                {
+                    method: "PUT",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Error al actualizar el proyecto");
+            }
+
+            const updatedProject = await response.json();
+
+            SetProject((prevProjects) =>
+                prevProjects.map((project) =>
+                    project.id === updatedProject.id
+                        ? updatedProject
+                        : project
+                )
+            );
+
+            alert("Proyecto modificado correctamente");
+
+            setShowModalUpdate(false);
+            setNewImages([]);
+            setDeletedImages([]);
+
+        } catch (e) {
+            console.log("Error al actualizar", e);
+        }
+    };
 
 
 
@@ -40,6 +151,7 @@ export default function Dashboard() {
 
 
         data.append("icon", icon);
+
 
         try {
             const response = await fetch("http://localhost:8080/api/technologies", {
@@ -116,6 +228,7 @@ export default function Dashboard() {
                 throw new Error("Error al eliminar la tecnología");
             }
             setTechnologies((prev) => prev.filter(technology => technology.id !== id));
+
         } catch (e) {
             console.log(e)
         }
@@ -123,6 +236,7 @@ export default function Dashboard() {
 
 
     }
+
 
 
 
@@ -135,48 +249,78 @@ export default function Dashboard() {
             name: formData.name,
             description: formData.description,
             technologies: formData.technologies,
-            status: formData.status,
+            state: formData.state,
             urlGitHub: formData.urlGitHub,
-            website: formData.website
-        }
+            urlWebsite: formData.urlWebsite
+        };
 
-
-
-
-        data.append("project", new Blob(
-            [JSON.stringify(project)],
-            { type: "application/json" }))
-
-
+        data.append(
+            "project",
+            new Blob(
+                [JSON.stringify(project)],
+                { type: "application/json" }
+            )
+        );
 
         images.forEach((image) => {
             data.append("images", image);
         });
 
         try {
-            const response = await fetch("http://localhost:8080/api/projects", {
-                method: "POST",
-                body: data
-            });
+            // 1. Crear proyecto
+            const response = await fetch(
+                "http://localhost:8080/api/projects",
+                {
+                    method: "POST",
+                    body: data
+                }
+            );
 
             if (!response.ok) {
                 throw new Error(`Error: ${response.status}`);
             }
 
             const result = await response.json();
-            SetProject((prev) => [...prev, result])
 
-            alert("Proyecto creado", result)
+            // 2. Añadir el proyecto a la tabla
+            SetProject((prev) => [...prev, result]);
 
+            // 3. Volver a obtener las tecnologías
+            const technologyResponse = await fetch(
+                "http://localhost:8080/api/technologies"
+            );
 
+            if (!technologyResponse.ok) {
+                throw new Error("Error al actualizar las tecnologías");
+            }
 
+            const technologyData = await technologyResponse.json();
+
+            // 4. Actualizar las tecnologías
+            setTechnologies(technologyData);
+
+            // 5. Limpiar formulario
+            setFormData({
+                name: "",
+                description: "",
+                technologies: [],
+                state: "",
+                urlGitHub: "",
+                urlWebsite: ""
+            });
+
+            setImages([]);
 
             setShowModal(false);
+
+            alert("Proyecto creado correctamente");
 
         } catch (error) {
             console.error("Error al crear proyecto:", error);
         }
     };
+
+
 
 
     useEffect(() => {
@@ -343,6 +487,7 @@ export default function Dashboard() {
                                         <div className="flex justify-center gap-2">
 
                                             <button
+                                                onClick={() => updateProject(project)}
                                                 className="p-2 rounded-md
                                 bg-[#14294b]
                                 text-blue-400
@@ -387,6 +532,432 @@ export default function Dashboard() {
                         </tbody>
 
                     </table>
+                    {showModalUpdate && (
+
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+
+                            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-[#111c30] p-6 shadow-xl">
+
+                                {/* HEADER */}
+
+                                <div className="flex items-center justify-between mb-6">
+
+                                    <h2 className="text-xl font-semibold text-white">
+                                        Modificar proyecto
+                                    </h2>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowModalUpdate(false)}
+                                        className="text-gray-400 hover:text-white text-xl"
+                                    >
+                                        ✕
+                                    </button>
+
+                                </div>
+
+
+                                <form
+                                    onSubmit={handlerUpdateProject}
+                                    className="space-y-4"
+                                >
+
+                                    {/* NOMBRE */}
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Nombre
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            value={projectDataUpdate.name}
+                                            onChange={(e) =>
+                                                setProjectDataUpdate({
+                                                    ...projectDataUpdate,
+                                                    name: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        />
+
+                                    </div>
+
+
+                                    {/* DESCRIPCIÓN */}
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Descripción
+                                        </label>
+
+                                        <textarea
+                                            rows="4"
+                                            value={projectDataUpdate.description}
+                                            onChange={(e) =>
+                                                setProjectDataUpdate({
+                                                    ...projectDataUpdate,
+                                                    description: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        />
+
+                                    </div>
+
+
+                                    {/* TECNOLOGÍAS */}
+
+                                    <div className="flex flex-col gap-2">
+
+                                        <label className="text-sm font-medium text-gray-400">
+                                            Tecnologías
+                                        </label>
+
+                                        <select
+                                            defaultValue=""
+                                            onChange={(e) => {
+
+                                                const technologyId = Number(e.target.value);
+
+                                                if (
+                                                    !projectDataUpdate.technologies.includes(
+                                                        technologyId
+                                                    )
+                                                ) {
+
+                                                    setProjectDataUpdate({
+                                                        ...projectDataUpdate,
+                                                        technologies: [
+                                                            ...projectDataUpdate.technologies,
+                                                            technologyId
+                                                        ]
+                                                    });
+
+                                                }
+
+                                                e.target.value = "";
+
+                                            }}
+                                            className="w-full rounded-lg border border-gray-700 bg-[#111c30] px-4 py-3 text-gray-400 outline-none transition focus:border-blue-500"
+                                        >
+
+                                            <option value="" disabled>
+                                                Selecciona una tecnología
+                                            </option>
+
+                                            {technologies.map((technology) => (
+
+                                                <option
+                                                    key={technology.id}
+                                                    value={technology.id}
+                                                >
+                                                    {technology.name}
+                                                </option>
+
+                                            ))}
+
+                                        </select>
+
+
+                                        {/* TECNOLOGÍAS SELECCIONADAS */}
+
+                                        <div className="flex flex-wrap gap-2 mt-2">
+
+                                            {projectDataUpdate.technologies.map((id) => {
+
+                                                const technology = technologies.find(
+                                                    (technology) =>
+                                                        technology.id === id
+                                                );
+
+                                                if (!technology) return null;
+
+                                                return (
+
+                                                    <div
+                                                        key={id}
+                                                        className="flex items-center gap-2 rounded-md bg-blue-600/20 border border-blue-500/30 px-3 py-1.5 text-blue-300"
+                                                    >
+
+                                                        <img
+                                                            className="w-6 h-6 object-contain"
+                                                            src={technology.icon}
+                                                            alt={technology.name}
+                                                        />
+
+                                                        <span>
+                                                            {technology.name}
+                                                        </span>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+
+                                                                setProjectDataUpdate({
+                                                                    ...projectDataUpdate,
+                                                                    technologies:
+                                                                        projectDataUpdate.technologies.filter(
+                                                                            (technologyId) =>
+                                                                                technologyId !== id
+                                                                        )
+                                                                });
+
+                                                            }}
+                                                            className="hover:text-red-500"
+                                                        >
+                                                            <CircleX size={18} />
+                                                        </button>
+
+                                                    </div>
+
+                                                );
+
+                                            })}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {/* ESTADO */}
+
+                                    <select
+                                        value={projectDataUpdate.state}
+                                        onChange={(e) =>
+                                            setProjectDataUpdate({
+                                                ...projectDataUpdate,
+                                                state: e.target.value
+                                            })
+                                        }
+                                        className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white"
+                                    >
+                                        <option value="">Selecciona un estado</option>
+                                        <option value="COMPLETED">Completado</option>
+                                        <option value="IN_PROGRESS">En progreso</option>
+                                        <option value="PAUSED">Pausado</option>
+                                    </select>
+
+
+                                    {/* GITHUB */}
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            GitHub
+                                        </label>
+
+                                        <input
+                                            type="url"
+                                            value={projectDataUpdate.urlGitHub}
+                                            onChange={(e) =>
+                                                setProjectDataUpdate({
+                                                    ...projectDataUpdate,
+                                                    urlGitHub: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        />
+
+                                    </div>
+
+
+                                    {/* WEB */}
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Web
+                                        </label>
+
+                                        <input
+                                            type="url"
+                                            value={projectDataUpdate.urlWebsite}
+                                            onChange={(e) =>
+                                                setProjectDataUpdate({
+                                                    ...projectDataUpdate,
+                                                    urlWebsite: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
+                                        />
+
+                                    </div>
+
+
+                                    {/* IMÁGENES ACTUALES */}
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm text-gray-400">
+                                            Imágenes actuales
+                                        </label>
+
+                                        <div className="grid grid-cols-2 gap-3">
+
+                                            {projectDataUpdate.images.map((image) => (
+
+                                                <div
+                                                    key={image.id}
+                                                    className="relative rounded-md border border-gray-700 bg-[#0b1424] p-2"
+                                                >
+
+                                                    <img
+                                                        src={image.image}
+                                                        alt=""
+                                                        className="w-full h-32 object-cover rounded-md"
+                                                    />
+
+                                                    <button
+                                                        type="button"
+
+                                                        onClick={() => {
+                                                            console.log("Eliminando imagen:", image);
+
+                                                            if (image.id == null) {
+                                                                console.error("La imagen no tiene ID:", image);
+                                                                return;
+                                                            }
+
+                                                            setDeletedImages((prev) => [
+                                                                ...prev,
+                                                                image.id
+                                                            ]);
+
+                                                            setProjectDataUpdate((prev) => ({
+                                                                ...prev,
+                                                                images: prev.images.filter(
+                                                                    (img) => img.id !== image.id
+                                                                )
+                                                            }));
+                                                        }}
+                                                        className="absolute top-2 right-2 flex items-center justify-center rounded-full bg-red-600 p-1 text-white hover:bg-red-700"
+                                                    >
+                                                        <CircleX size={18} />
+                                                    </button>
+
+                                                </div>
+
+                                            ))}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {/* AÑADIR NUEVAS IMÁGENES */}
+
+                                    <div>
+
+                                        <label
+                                            htmlFor="imagesUpdate"
+                                            className="mb-5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+                                        >
+                                            <span>+</span>
+                                            Añadir imagen
+                                        </label>
+
+                                        <input
+                                            id="imagesUpdate"
+                                            type="file"
+                                            multiple
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+
+                                                setNewImages((prev) => [
+                                                    ...prev,
+                                                    ...Array.from(e.target.files)
+                                                ]);
+
+                                            }}
+                                        />
+
+
+                                        {/* PREVISUALIZACIÓN DE NUEVAS IMÁGENES */}
+
+                                        <div className="mt-4 grid grid-cols-2 gap-3">
+
+                                            {newImages.map((image, index) => (
+
+                                                <div
+                                                    key={`${image.name}-${index}`}
+                                                    className="flex items-center gap-3 rounded-md border border-gray-700 bg-[#0b1424] p-3"
+                                                >
+
+                                                    <div className="h-10 w-10 flex-shrink-0 rounded-md bg-gray-700 overflow-hidden">
+
+                                                        <img
+                                                            src={URL.createObjectURL(image)}
+                                                            alt=""
+                                                            className="w-full h-full object-cover"
+                                                        />
+
+                                                    </div>
+
+                                                    <div className="flex-1 min-w-0">
+
+                                                        <p className="text-sm text-white truncate">
+                                                            {image.name}
+                                                        </p>
+
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+
+                                                            setNewImages((prev) =>
+                                                                prev.filter(
+                                                                    (_, i) => i !== index
+                                                                )
+                                                            );
+
+                                                        }}
+                                                        className="flex text-gray-400 hover:text-red-500"
+                                                    >
+                                                        ✕
+                                                    </button>
+
+                                                </div>
+
+                                            ))}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {/* BOTONES */}
+
+                                    <div className="flex justify-end gap-3 pt-4">
+
+                                        <button
+                                            onClick={() => setShowModalUpdate(false)}
+                                            type="button"
+                                            className="px-4 py-2 rounded-md bg-gray-700 text-white hover:bg-gray-600"
+                                        >
+                                            Cancelar
+                                        </button>
+
+                                        <button
+                                            type="submit"
+                                            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                                        >
+                                            Modificar proyecto
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    )}
 
                     {showModal && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
@@ -496,16 +1067,23 @@ export default function Dashboard() {
 
                                     </div>
                                     <div>
-                                        <label className="block mb-2 text-sm text-gray-400">
-                                            Estado
-                                        </label>
+                                        {/* ESTADO */}
 
-                                        <input
-                                            type="text"
+                                        <select
                                             value={formData.state}
-                                            onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
-                                        />
+                                            onChange={(e) =>
+                                                setFormData({
+                                                    ...formData,
+                                                    state: e.target.value
+                                                })
+                                            }
+                                            className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white"
+                                        >
+                                            <option value="">Selecciona un estado</option>
+                                            <option value="COMPLETED">Completado</option>
+                                            <option value="IN_PROGRESS">En progreso</option>
+                                            <option value="PAUSED">Pausado</option>
+                                        </select>
                                     </div>
 
                                     <div>
@@ -579,6 +1157,7 @@ export default function Dashboard() {
                                                         </div>
                                                         <div>
                                                             <button
+
                                                                 type="button"
                                                                 className=" flex text-gray-400 hover:text-red-500"
                                                             >
@@ -759,7 +1338,7 @@ export default function Dashboard() {
                                             </button>
 
                                             <button
-                                            onClick={()=>{deleteTechnology(technology.id)}}
+                                                onClick={() => { deleteTechnology(technology.id) }}
 
                                                 className="p-2.5 rounded-md
                                 bg-[#3a1820]
@@ -820,12 +1399,24 @@ export default function Dashboard() {
 
                                         </label>
 
-                                        <textarea
-                                            rows="4"
+                                        <select
+
                                             value={technologyData.typeTechnology}
-                                            onChange={(e) => setTechnologyData({ ...technologyData, typeTechnology: e.target.value })}
+                                            onChange={(e) =>
+                                                setTechnologyData({
+                                                    ...technologyData,
+                                                    typeTechnology: e.target.value
+                                                })
+                                            }
                                             className="w-full rounded-md bg-[#0b1424] border border-gray-700 px-4 py-2 text-white outline-none focus:border-blue-500"
-                                        />
+                                        >
+                                            <option value="">Selecciona un tipo</option>
+                                            <option value="FRONTEND">Frontend</option>
+                                            <option value="BACKEND">Backend</option>
+                                            <option value="DATABASE">Base de datos</option>
+                                            <option value="DEVOPS">Tools</option>
+                                            <option value="OTHER">Otros</option>
+                                        </select>
                                     </div>
 
 
@@ -874,6 +1465,7 @@ export default function Dashboard() {
                                             onChange={(e) => {
                                                 setIcon(e.target.files[0]);
                                             }}
+
                                         />
                                         <div className="mt-4 grid grid-cols-2 gap-3">
 

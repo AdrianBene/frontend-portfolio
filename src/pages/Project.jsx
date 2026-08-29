@@ -103,11 +103,20 @@ export default function Project() {
 
                             {/* IMAGEN */}
                             <div>
-                                <img
+                                {
+                                   project.images?.length > 0 ? (
+                                     <img
                                     className="rounded-lg object-cover w-[90%] h-52 sm:h-60 mx-auto pt-5"
                                     src={project.images[0].image}
                                     alt={project.name}
                                 />
+
+                                   ) : ( 
+                                    
+                                    <p className="text-3xl flex items-center justify-center rounded-lg object-cover w-[90%] h-52 sm:h-60 mx-auto pt-5">No hay imagenes</p>
+                                   )
+                                }
+                               
 
                             </div>
 

@@ -1,5 +1,5 @@
 import { Cloud, CodeXml, Computer, Database, Wallpaper } from "lucide-react";
-import atom from "/src/assets/atom.png"
+
 import { useEffect, useState } from "react";
 
 export default function Technologies() {
@@ -69,7 +69,7 @@ export default function Technologies() {
                         <div className="p-5 flex flex-wrap gap-3">
 
                             {
-                                technologies.filter(tech => tech.typeTechnology === "Frontend").map(tech => {
+                                technologies.filter(tech => tech.typeTechnology === "FRONTEND").map(tech => {
                                     return (
                                         <div key={tech.id}
                                             className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
@@ -108,7 +108,7 @@ export default function Technologies() {
                         <ul className="p-5 flex flex-wrap gap-3">
 
                             {
-                                technologies.filter(tech => tech.typeTechnology === "Backend").map(tech => (
+                                technologies.filter(tech => tech.typeTechnology === "BACKEND").map(tech => (
                                     <li key={tech.id}
                                         className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
                                         <img className="w-10" src={tech.icon} alt={tech.name} />
@@ -149,7 +149,7 @@ export default function Technologies() {
                          <ul className="p-5 flex flex-wrap gap-3">
 
                             {
-                                technologies.filter(tech => tech.typeTechnology === "Database").map(tech => (
+                                technologies.filter(tech => tech.typeTechnology === "DATABASE").map(tech => (
                                     <li key={tech.id}
                                         className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
                                         <img className="w-10" src={tech.icon} alt={tech.name} />
@@ -184,7 +184,7 @@ export default function Technologies() {
                         <ul className="p-5 flex flex-wrap gap-3">
 
                             {
-                                technologies.filter(tech => tech.typeTechnology === "Tools").map(tech => (
+                                technologies.filter(tech => tech.typeTechnology === "TOOLS").map(tech => (
                                     <li key={tech.id}
                                         className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
                                         <img className="w-10" src={tech.icon} alt={tech.name} />
@@ -222,7 +222,7 @@ export default function Technologies() {
                         <ul className="p-5 flex flex-wrap gap-3">
 
                             {
-                                technologies.filter(tech => tech.typeTechnology === "Deployment").map(tech => (
+                                technologies.filter(tech => tech.typeTechnology === "DEPLOYMENT").map(tech => (
                                     <li key={tech.id}
                                         className="flex flex-col items-center p-2 transition duration-200 hover:scale-125">
                                         <img className="w-10" src={tech.icon} alt={tech.name} />
